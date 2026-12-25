@@ -1,0 +1,81 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "security-dashboard": {
+      "root": "apps/security-dashboard",
+      "framework": "nextjs"
+    },
+    "bank-admin": {
+      "root": "apps/bank-admin",
+      "framework": "nextjs"
+    },
+    "executive-console": {
+      "root": "apps/executive-console",
+      "framework": "nextjs"
+    },
+    "customer-portal": {
+      "root": "apps/customer-portal",
+      "framework": "nextjs"
+    },
+    "api-gateway": {
+      "root": "services/api-gateway",
+      "framework": "nestjs"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": {
+        "service": "api-gateway"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api-gateway"
+      }
+    },
+    {
+      "source": "/admin",
+      "destination": {
+        "service": "bank-admin"
+      }
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": {
+        "service": "bank-admin"
+      }
+    },
+    {
+      "source": "/executive",
+      "destination": {
+        "service": "executive-console"
+      }
+    },
+    {
+      "source": "/executive/(.*)",
+      "destination": {
+        "service": "executive-console"
+      }
+    },
+    {
+      "source": "/customer",
+      "destination": {
+        "service": "customer-portal"
+      }
+    },
+    {
+      "source": "/customer/(.*)",
+      "destination": {
+        "service": "customer-portal"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "security-dashboard"
+      }
+    }
+  ]
+}
