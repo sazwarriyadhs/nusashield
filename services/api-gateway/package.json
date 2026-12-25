@@ -1,0 +1,36 @@
+{
+  "name": "@nusashield/api-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:prod": "node dist/main.js",
+    "lint": "eslint \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/config": "^4.0.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/jwt": "^12.0.6",
+    "@nestjs/platform-express": "^11.1.0",
+    "@nusashield/database": "workspace:*",
+    "@prisma/client": "6.19.0",
+    "argon2": "^0.45.3",
+    "exceljs": "^4.4.0",
+    "pdfkit": "^0.21.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pdfkit": "^0.17.7",
+    "typescript": "5.9.3"
+  }
+}

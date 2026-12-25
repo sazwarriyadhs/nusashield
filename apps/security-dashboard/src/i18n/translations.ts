@@ -1,0 +1,56 @@
+export type Language = "id" | "en";
+
+export const translations = {
+  id: {
+    appName: "NusaShield BANKGUARD AI",
+    dashboard: "Pusat Komando Keamanan",
+    overview: "Ringkasan Keamanan",
+    reports: "Laporan & Analitik",
+    reportingCenter: "Pusat Pelaporan",
+    subtitle: "Visibilitas terpadu atas peristiwa keamanan, ancaman, risiko fraud, dan respons insiden.",
+    events: "Peristiwa Keamanan",
+    alerts: "Peringatan Keamanan",
+    exportExcel: "Ekspor Excel",
+    exportPdf: "Ekspor PDF",
+    from: "Tanggal Mulai",
+    to: "Tanggal Akhir",
+    language: "Bahasa",
+    generate: "Unduh Laporan",
+    loading: "Memuat data...",
+    noData: "Tidak ada data untuk periode ini.",
+    eventReport: "Laporan Peristiwa Keamanan",
+    alertReport: "Laporan Peringatan Keamanan",
+    lastUpdated: "Pembaruan terakhir",
+    back: "Kembali ke Dashboard",
+    period: "Periode Laporan",
+    note: "Laporan dibuat dari data database yang tersedia.",
+  },
+  en: {
+    appName: "NusaShield BANKGUARD AI",
+    dashboard: "Security Command Center",
+    overview: "Security Overview",
+    reports: "Reports & Analytics",
+    reportingCenter: "Reporting Center",
+    subtitle: "Unified visibility into security events, threats, fraud risks, and incident response.",
+    events: "Security Events",
+    alerts: "Security Alerts",
+    exportExcel: "Export Excel",
+    exportPdf: "Export PDF",
+    from: "Start Date",
+    to: "End Date",
+    language: "Language",
+    generate: "Download Report",
+    loading: "Loading data...",
+    noData: "No data available for this period.",
+    eventReport: "Security Events Report",
+    alertReport: "Security Alerts Report",
+    lastUpdated: "Last updated",
+    back: "Back to Dashboard",
+    period: "Reporting Period",
+    note: "Reports are generated from available database records.",
+  },
+} as const;
+
+export function getTranslations(language: Language) {
+  return translations[language];
+}

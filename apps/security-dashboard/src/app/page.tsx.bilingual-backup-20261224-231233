@@ -1,0 +1,467 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
+
+type Summary = {
+  generatedAt: string;
+  totalEvents: number;
+  criticalEvents: number;
+  activeAlerts: number;
+  totalAlerts: number;
+  totalUsers: number;
+  severityBreakdown: Record<string, number>;
+  alertStatusBreakdown: Record<string, number>;
+};
+
+type SecurityEvent = {
+  id: string;
+  source: string;
+  eventType: string;
+  severity: string;
+  description: string;
+  occurredAt: string;
+};
+
+type SecurityAlert = {
+  id: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: string;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+type ApiList<T> = {
+  count: number;
+  items: T[];
+};
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010/api/v1";
+
+const navigation = [
+  { label: "Security Overview", icon: "◈", href: "#overview", active: true },
+  { label: "SIEM & Monitoring", icon: "⌁", href: "#siem" },
+  { label: "Threat Intelligence", icon: "◎", href: "#threats" },
+  { label: "Fraud Detection", icon: "◇", href: "#fraud" },
+  { label: "Incident Management", icon: "▤", href: "#incidents" },
+  { label: "Identity & Access", icon: "◉", href: "#identity" },
+  { label: "Vulnerability Center", icon: "⬡", href: "#vulnerabilities" },
+  { label: "Compliance & Risk", icon: "▦", href: "#compliance" },
+];
+
+function formatNumber(value: number | undefined): string {
+  return new Intl.NumberFormat("en-US").format(value ?? 0);
+}
+
+function formatDate(value: string): string {
+  return new Date(value).toLocaleString();
+}
+
+function severityClass(value: string): string {
+  return `severity ${value.toLowerCase()}`;
+}
+
+export default function DashboardPage() {
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [events, setEvents] = useState<SecurityEvent[]>([]);
+  const [alerts, setAlerts] = useState<SecurityAlert[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState("");
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      const [summaryResponse, eventsResponse, alertsResponse] =
+        await Promise.all([
+          fetch(`${API_URL}/dashboard/summary`, { cache: "no-store" }),
+          fetch(`${API_URL}/dashboard/events?limit=8`, { cache: "no-store" }),
+          fetch(`${API_URL}/dashboard/alerts?limit=8`, { cache: "no-store" }),
+        ]);
+
+      if (!summaryResponse.ok || !eventsResponse.ok || !alertsResponse.ok) {
+        throw new Error("Dashboard API returned an unsuccessful response.");
+      }
+
+      const [summaryData, eventsData, alertsData] = await Promise.all([
+        summaryResponse.json() as Promise<Summary>,
+        eventsResponse.json() as Promise<ApiList<SecurityEvent>>,
+        alertsResponse.json() as Promise<ApiList<SecurityAlert>>,
+      ]);
+
+      setSummary(summaryData);
+      setEvents(eventsData.items);
+      setAlerts(alertsData.items);
+      setLastUpdated(new Date().toLocaleTimeString());
+      setError("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to connect to API Gateway.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDashboard();
+
+    const interval = window.setInterval(() => {
+      void loadDashboard();
+    }, 15000);
+
+    return () => window.clearInterval(interval);
+  }, [loadDashboard]);
+
+  const metrics = [
+    {
+      label: "Security Events",
+      value: formatNumber(summary?.totalEvents),
+      change: `${formatNumber(summary?.severityBreakdown?.CRITICAL)} critical`,
+      note: "Recorded in database",
+      icon: "⌁",
+    },
+    {
+      label: "Active Alerts",
+      value: formatNumber(summary?.activeAlerts),
+      change: `${formatNumber(summary?.criticalEvents)} critical events`,
+      note: "Require analyst review",
+      icon: "◎",
+      alert: (summary?.activeAlerts ?? 0) > 0,
+    },
+    {
+      label: "Total Alerts",
+      value: formatNumber(summary?.totalAlerts),
+      change: `${formatNumber(summary?.alertStatusBreakdown?.RESOLVED)} resolved`,
+      note: "Recorded alert records",
+      icon: "◇",
+    },
+    {
+      label: "Registered Users",
+      value: formatNumber(summary?.totalUsers),
+      change: "Database records",
+      note: "Not active sessions",
+      icon: "◈",
+      healthy: true,
+    },
+  ];
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="#overview" aria-label="NusaShield home">
+          <Image
+            src="/branding/nusashield-bankguard-gold.png"
+            alt="NusaShield BANKGUARD AI"
+            width={520}
+            height={220}
+            priority
+            className="brand-logo"
+          />
+        </a>
+
+        <div className="sidebar-label">SECURITY OPERATIONS</div>
+        <nav className="navigation" aria-label="Main navigation">
+          {navigation.map((item) => (
+            <a
+              className={`nav-item${item.active ? " active" : ""}`}
+              href={item.href}
+              key={item.label}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              <span>{item.label}</span>
+              {item.active && <span className="active-indicator" />}
+            </a>
+          ))}
+        </nav>
+
+        <div className="sidebar-label management-label">MANAGEMENT</div>
+        <nav className="navigation" aria-label="Management navigation">
+          <a className="nav-item" href="#reports">
+            <span className="nav-icon">▧</span>Reports & Analytics
+          </a>
+          <a className="nav-item" href="#settings">
+            <span className="nav-icon">⚙</span>Platform Settings
+          </a>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="security-status">
+            <span className="status-dot" />
+            <span>Platform Interface Online</span>
+          </div>
+          <div className="sidebar-version">BANKGUARD AI · v0.1.0</div>
+          <div className="sidebar-tagline">
+            INTELLIGENCE FOR A SAFER TOMORROW
+          </div>
+        </div>
+      </aside>
+
+      <section className="main-panel">
+        <header className="topbar">
+          <div className="breadcrumb">
+            <span>Security Operations</span>
+            <span className="breadcrumb-separator">/</span>
+            <strong>Command Center</strong>
+          </div>
+          <div className="topbar-right">
+            <a className="environment-badge" href="/reports">REPORTS & ANALYTICS</a><span className="environment-badge">DEMO ENVIRONMENT</span>
+            <button className="icon-button" aria-label="Notifications">
+              ♧
+              <span className="notification-dot" />
+            </button>
+            <div className="user-profile">
+              <div className="avatar">SA</div>
+              <div className="user-info">
+                <strong>Security Analyst</strong>
+                <span>Local Development</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="dashboard-content" id="overview">
+          <section className="welcome-section">
+            <div>
+              <div className="eyebrow">BANKING CYBERSECURITY PLATFORM</div>
+              <h1>Security Command Center</h1>
+              <p>
+                Unified visibility into security events, threats, fraud risks,
+                and incident response.
+              </p>
+            </div>
+            <div className="date-display">
+              <span className="date-label">ENVIRONMENT STATUS</span>
+              <strong>
+                <span className="status-dot" /> {error ? "API Disconnected" : "Database Dashboard"}
+              </strong>
+              <span className="date-caption">
+                {lastUpdated ? `Last updated ${lastUpdated}` : "Waiting for API"}
+              </span>
+            </div>
+          </section>
+
+          {error && (
+            <div className="panel" role="alert">
+              <strong>Dashboard API unavailable</strong>
+              <p>{error}</p>
+              <button className="text-link" onClick={() => void loadDashboard()}>
+                Retry connection
+              </button>
+            </div>
+          )}
+
+          <section className="metrics-grid" aria-label="Security metrics">
+            {metrics.map((metric) => (
+              <article className="metric-card" key={metric.label}>
+                <div className="metric-top">
+                  <span className="metric-label">{metric.label}</span>
+                  <span className="metric-icon">{metric.icon}</span>
+                </div>
+                <div className="metric-value">
+                  {loading && !summary ? "—" : metric.value}
+                </div>
+                <div className="metric-footer">
+                  <span
+                    className={`metric-change${metric.alert ? " danger" : metric.healthy ? " success" : ""}`}
+                  >
+                    {metric.change}
+                  </span>
+                  <span className="metric-note">{metric.note}</span>
+                </div>
+              </article>
+            ))}
+          </section>
+
+          <section className="content-grid">
+            <article className="panel incident-panel" id="incidents">
+              <div className="panel-header">
+                <div>
+                  <div className="panel-kicker">SECURITY MONITORING</div>
+                  <h2>Recent Security Events</h2>
+                  <p>Latest events retrieved from PostgreSQL.</p>
+                </div>
+                <a className="text-link" href="#all-events">
+                  Live data <span>→</span>
+                </a>
+              </div>
+
+              <div className="incident-table-wrap">
+                <table className="incident-table">
+                  <thead>
+                    <tr>
+                      <th>EVENT</th>
+                      <th>SEVERITY</th>
+                      <th>SOURCE</th>
+                      <th>TIME</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {events.map((event) => (
+                      <tr key={event.id}>
+                        <td>
+                          <strong>{event.eventType}</strong>
+                          <span className="incident-id">{event.description}</span>
+                        </td>
+                        <td>
+                          <span className={severityClass(event.severity)}>
+                            {event.severity}
+                          </span>
+                        </td>
+                        <td>{event.source}</td>
+                        <td className="time-cell">
+                          {formatDate(event.occurredAt)}
+                        </td>
+                      </tr>
+                    ))}
+                    {!loading && events.length === 0 && (
+                      <tr>
+                        <td colSpan={4}>No security events found in database.</td>
+                      </tr>
+                    )}
+                    {loading && events.length === 0 && (
+                      <tr>
+                        <td colSpan={4}>Loading security events...</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article className="panel sources-panel" id="siem">
+              <div className="panel-header">
+                <div>
+                  <div className="panel-kicker">THREAT DISTRIBUTION</div>
+                  <h2>Event Severity</h2>
+                  <p>Distribution from stored security events.</p>
+                </div>
+                <span className="panel-icon">◈</span>
+              </div>
+              <div className="source-list">
+                {["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"].map((level) => {
+                  const count = summary?.severityBreakdown?.[level] ?? 0;
+                  const total = summary?.totalEvents ?? 0;
+                  const percent = total > 0 ? (count / total) * 100 : 0;
+
+                  return (
+                    <div className="source-item" key={level}>
+                      <div className="source-meta">
+                        <span>{level}</span>
+                        <strong>{formatNumber(count)}</strong>
+                      </div>
+                      <div className="progress-track">
+                        <div
+                          className="progress-value"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="coverage-note">
+                <span className="status-dot" />
+                Database-derived metrics · Not external SIEM coverage.
+              </div>
+            </article>
+          </section>
+
+          <section className="panel" id="alerts">
+            <div className="panel-header">
+              <div>
+                <div className="panel-kicker">THREAT RESPONSE</div>
+                <h2>Recent Security Alerts</h2>
+                <p>Alert records retrieved from PostgreSQL.</p>
+              </div>
+            </div>
+            <div className="incident-table-wrap">
+              <table className="incident-table">
+                <thead>
+                  <tr>
+                    <th>ALERT</th>
+                    <th>SEVERITY</th>
+                    <th>STATUS</th>
+                    <th>CREATED</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {alerts.map((alert) => (
+                    <tr key={alert.id}>
+                      <td>
+                        <strong>{alert.title}</strong>
+                        <span className="incident-id">{alert.description}</span>
+                      </td>
+                      <td>
+                        <span className={severityClass(alert.severity)}>
+                          {alert.severity}
+                        </span>
+                      </td>
+                      <td><span className="incident-status">{alert.status}</span></td>
+                      <td className="time-cell">{formatDate(alert.createdAt)}</td>
+                    </tr>
+                  ))}
+                  {!loading && alerts.length === 0 && (
+                    <tr>
+                      <td colSpan={4}>No security alerts found in database.</td>
+                    </tr>
+                  )}
+                  {loading && alerts.length === 0 && (
+                    <tr>
+                      <td colSpan={4}>Loading security alerts...</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="bottom-grid">
+            <article className="panel intelligence-panel" id="threats">
+              <div className="panel-kicker">AI SECURITY INTELLIGENCE</div>
+              <h2>Threat Analysis Engine</h2>
+              <p>
+                AI-assisted threat analysis, event correlation, anomaly
+                detection, and analyst recommendations.
+              </p>
+              <div className="feature-tags">
+                <span>Threat Correlation</span>
+                <span>Anomaly Detection</span>
+                <span>Risk Scoring</span>
+              </div>
+              <div className="module-footer">
+                AI decision support · Human approval required
+              </div>
+            </article>
+
+            <article className="panel fraud-panel" id="fraud">
+              <div className="panel-kicker">DIGITAL BANKING PROTECTION</div>
+              <h2>Fraud Detection Intelligence</h2>
+              <p>
+                Designed to identify suspicious transaction patterns, account
+                takeover signals, and abnormal customer behavior.
+              </p>
+              <div className="feature-tags">
+                <span>Transaction Risk</span>
+                <span>Account Takeover</span>
+                <span>Device Intelligence</span>
+              </div>
+              <div className="module-footer">
+                Synthetic data · No customer accounts connected
+              </div>
+            </article>
+          </section>
+
+          <footer className="dashboard-footer">
+            <span>© 2026 NusaShield BANKGUARD AI</span>
+            <span>HUMAN-CONTROLLED DECISION SUPPORT</span>
+            <span>Enterprise Security Platform · v0.1.0</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+  );
+}
+

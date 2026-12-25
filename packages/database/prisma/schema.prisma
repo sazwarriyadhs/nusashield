@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  LOCKED
+}
+
+enum SecuritySeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertStatus {
+  NEW
+  INVESTIGATING
+  ESCALATED
+  RESOLVED
+  FALSE_POSITIVE
+}
+
+enum ThreatIndicatorType {
+  IPV4
+  DOMAIN
+  URL
+  SHA256
+}
+
+enum ThreatIndicatorStatus {
+  ACTIVE
+  INACTIVE
+  EXPIRED
+  REVOKED
+}
+
+model User {
+  id          String     @id @default(uuid()) @db.Uuid
+  tenantId    String     @default("nusashield-demo") @db.VarChar(100)
+  email       String     @unique @db.VarChar(255)
+  displayName String     @db.VarChar(150)
+  role        String     @default("ANALYST") @db.VarChar(50)
+  status      UserStatus @default(ACTIVE)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(6)
+
+  @@index([status])
+  @@map("users")
+}
+
+model SecurityEvent {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.VarChar(100)
+  source      String           @db.VarChar(100)
+  eventType   String           @db.VarChar(150)
+  severity    SecuritySeverity @default(INFO)
+  description String           @db.Text
+  rawPayload  Json
+  occurredAt  DateTime         @db.Timestamptz(6)
+  ingestedAt  DateTime         @default(now()) @db.Timestamptz(6)
+
+  @@index([tenantId, occurredAt])
+  @@index([severity, occurredAt])
+  @@index([source, eventType])
+  @@map("security_events")
+}
+
+model SecurityAlert {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.VarChar(100)
+  title       String           @db.VarChar(200)
+  description String           @db.Text
+  severity    SecuritySeverity
+  status      AlertStatus      @default(NEW)
+  eventId     String?          @db.Uuid
+  assignedTo  String?          @db.Uuid
+  createdAt   DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(6)
+  resolvedAt  DateTime?        @db.Timestamptz(6)
+
+  @@unique([tenantId, eventId, title], map: "security_alerts_idempotency_key")
+  @@index([tenantId, status, createdAt])
+  @@index([severity, status])
+  @@index([eventId])
+  @@map("security_alerts")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.VarChar(100)
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(150)
+  resource   String   @db.VarChar(150)
+  resourceId String?  @db.VarChar(150)
+  ipAddress  String?  @db.VarChar(45)
+  userAgent  String?  @db.VarChar(500)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([tenantId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([resource, resourceId])
+  @@map("audit_logs")
+}
+
+model ThreatIndicator {
+  id          String                @id @default(uuid()) @db.Uuid
+  tenantId    String                @db.VarChar(100)
+  type        ThreatIndicatorType
+  value       String                @db.VarChar(2048)
+  source      String                @db.VarChar(255)
+  confidence  Int                   @default(50)
+  severity    SecuritySeverity      @default(MEDIUM)
+  status      ThreatIndicatorStatus @default(ACTIVE)
+  firstSeenAt DateTime              @default(now()) @db.Timestamptz(6)
+  lastSeenAt  DateTime              @default(now()) @db.Timestamptz(6)
+  expiresAt   DateTime?             @db.Timestamptz(6)
+  createdAt   DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime              @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, type, value], map: "threat_indicators_tenant_type_value_key")
+  @@index([tenantId, status, severity])
+  @@index([type, value])
+  @@index([expiresAt])
+  @@map("threat_indicators")
+}
+
+// NUSASHIELD_IAM_VULNERABILITY_COMPLIANCE_V1
+
+enum AccessReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum AssetStatus {
+  ACTIVE
+  INACTIVE
+  UNDER_MAINTENANCE
+  RETIRED
+}
+
+enum VulnerabilityStatus {
+  OPEN
+  IN_PROGRESS
+  REMEDIATED
+  ACCEPTED
+  FALSE_POSITIVE
+}
+
+enum ComplianceStatus {
+  NOT_ASSESSED
+  COMPLIANT
+  PARTIALLY_COMPLIANT
+  NON_COMPLIANT
+  NOT_APPLICABLE
+}
+
+enum RiskStatus {
+  IDENTIFIED
+  ASSESSED
+  MITIGATING
+  ACCEPTED
+  CLOSED
+}
+
+enum EvidenceStatus {
+  PENDING
+  SUBMITTED
+  VERIFIED
+  REJECTED
+}
+
+model IdentityRole {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.VarChar(100)
+  name        String   @db.VarChar(80)
+  description String?  @db.Text
+  permissions Json?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isSystem])
+  @@map("identity_roles")
+}
+
+model IdentityAccessReview {
+  id         String             @id @default(uuid()) @db.Uuid
+  tenantId   String             @db.VarChar(100)
+  userId     String             @db.Uuid
+  reviewerId String?            @db.Uuid
+  roleName   String             @db.VarChar(80)
+  status     AccessReviewStatus @default(PENDING)
+  reason     String?            @db.Text
+  reviewedAt DateTime?          @db.Timestamptz(6)
+  dueDate    DateTime?          @db.Timestamptz(6)
+  createdAt  DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime           @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, status, dueDate])
+  @@index([tenantId, userId])
+  @@map("identity_access_reviews")
+}
+
+model SecurityAsset {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.VarChar(100)
+  assetKey    String           @db.VarChar(150)
+  name        String           @db.VarChar(200)
+  assetType   String           @db.VarChar(80)
+  environment String           @default("UNKNOWN") @db.VarChar(50)
+  owner       String?          @db.VarChar(150)
+  criticality SecuritySeverity @default(MEDIUM)
+  status      AssetStatus      @default(ACTIVE)
+  lastSeenAt  DateTime?        @db.Timestamptz(6)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, assetKey])
+  @@index([tenantId, status, criticality])
+  @@index([tenantId, assetType])
+  @@map("security_assets")
+}
+
+model VulnerabilityFinding {
+  id              String              @id @default(uuid()) @db.Uuid
+  tenantId        String              @db.VarChar(100)
+  assetId         String?             @db.Uuid
+  externalId      String?             @db.VarChar(120)
+  title           String              @db.VarChar(250)
+  description     String?             @db.Text
+  severity        SecuritySeverity    @default(MEDIUM)
+  cvssScore       Float?
+  status          VulnerabilityStatus @default(OPEN)
+  source          String              @default("MANUAL") @db.VarChar(100)
+  remediation     String?             @db.Text
+  firstDetectedAt DateTime            @default(now()) @db.Timestamptz(6)
+  dueDate         DateTime?           @db.Timestamptz(6)
+  remediatedAt    DateTime?           @db.Timestamptz(6)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime            @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, severity, status])
+  @@index([tenantId, assetId])
+  @@index([tenantId, externalId])
+  @@map("vulnerability_findings")
+}
+
+model ComplianceFramework {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.VarChar(100)
+  code        String   @db.VarChar(80)
+  name        String   @db.VarChar(200)
+  version     String?  @db.VarChar(50)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, code])
+  @@index([tenantId, name])
+  @@map("compliance_frameworks")
+}
+
+model ComplianceControl {
+  id              String           @id @default(uuid()) @db.Uuid
+  tenantId        String           @db.VarChar(100)
+  frameworkId     String           @db.Uuid
+  controlCode     String           @db.VarChar(100)
+  title           String           @db.VarChar(250)
+  description     String?          @db.Text
+  status          ComplianceStatus @default(NOT_ASSESSED)
+  owner           String?          @db.VarChar(150)
+  evidenceSummary String?          @db.Text
+  lastReviewedAt  DateTime?        @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, frameworkId, controlCode])
+  @@index([tenantId, status])
+  @@index([tenantId, frameworkId])
+  @@map("compliance_controls")
+}
+
+model RiskRegister {
+  id             String     @id @default(uuid()) @db.Uuid
+  tenantId       String     @db.VarChar(100)
+  code           String     @db.VarChar(100)
+  title          String     @db.VarChar(250)
+  description    String?    @db.Text
+  category       String     @db.VarChar(100)
+  likelihood     Int
+  impact         Int
+  inherentScore  Int
+  residualScore  Int
+  owner          String?    @db.VarChar(150)
+  status         RiskStatus @default(IDENTIFIED)
+  mitigationPlan String?    @db.Text
+  dueDate        DateTime?  @db.Timestamptz(6)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(6)
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status, residualScore])
+  @@index([tenantId, category])
+  @@map("risk_register")
+}
+
+model ComplianceEvidence {
+  id           String         @id @default(uuid()) @db.Uuid
+  tenantId     String         @db.VarChar(100)
+  controlId    String         @db.Uuid
+  title        String         @db.VarChar(250)
+  evidenceType String         @db.VarChar(80)
+  reference    String?        @db.VarChar(500)
+  description  String?        @db.Text
+  status       EvidenceStatus @default(PENDING)
+  collectedAt  DateTime?      @db.Timestamptz(6)
+  verifiedAt   DateTime?      @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId, controlId, status])
+  @@map("compliance_evidence")
+}
