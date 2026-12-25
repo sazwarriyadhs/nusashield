@@ -1,4 +1,4 @@
-import { AdminShell } from "@/components/layout/admin-shell";
+import Link from "next/link";\nimport { AdminShell } from "@/components/layout/admin-shell";
 
 const metrics = [
   { label: "Managed Users", value: "—", detail: "Awaiting authorized API integration", icon: "◉" },
@@ -63,14 +63,14 @@ export default function BankAdminPage() {
 
       <section className="module-grid">
         {modules.map((module) => (
-          <a className="module-card" href={module.href} key={module.href}>
+          <Link className="module-card" href={module.href} key={module.href}>
             <span className="module-icon">{module.icon}</span>
             <div className="module-copy">
               <strong>{module.name}</strong>
               <p>{module.description}</p>
             </div>
             <span className="module-arrow">↗</span>
-          </a>
+          </Link>
         ))}
       </section>
 
