@@ -1,4 +1,5 @@
-import Link from "next/link";\nimport { AdminShell } from "@/components/layout/admin-shell";
+import Link from "next/link";
+import { AdminShell } from "@/components/layout/admin-shell";
 
 const metrics = [
   { label: "Managed Users", value: "—", detail: "Awaiting authorized API integration", icon: "◉" },
