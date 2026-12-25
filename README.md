@@ -1,3 +1,27 @@
+<!-- NUSASHIELD-README-HEADER -->
+<p align="center">
+  <img
+    src="apps/security-dashboard/public/branding/nusashield-bankguard-gold.png"
+    alt="NusaShield BANKGUARD AI"
+    width="240"
+  />
+</p>
+
+<h1 align="center">NusaShield BANKGUARD AI</h1>
+
+<p align="center">
+  <strong>Banking Cybersecurity & Digital Fraud Protection</strong>
+</p>
+
+<p align="center">
+  Intelligent Security. Trusted Banking.
+</p>
+
+<p align="center">
+  <strong>Bahasa Indonesia | English</strong>
+</p>
+
+---
 # NusaShield BANKGUARD AI
 ## Banking Cybersecurity & Digital Fraud Protection Platform
 ### Dokumentasi Produk / Product Documentation
