@@ -1,0 +1,91 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "security-dashboard": {
+      "root": "apps/security-dashboard",
+      "framework": "nextjs",
+      "installCommand": "pnpm install --filter @nusashield/security-dashboard... --frozen-lockfile",
+      "buildCommand": "pnpm --filter @nusashield/security-dashboard build"
+    },
+    "bank-admin": {
+      "root": "apps/bank-admin",
+      "framework": "nextjs",
+      "installCommand": "pnpm install --filter @nusashield/bank-admin... --frozen-lockfile",
+      "buildCommand": "pnpm --filter @nusashield/bank-admin build"
+    },
+    "executive-console": {
+      "root": "apps/executive-console",
+      "framework": "nextjs",
+      "installCommand": "pnpm install --filter @nusashield/executive-console... --frozen-lockfile",
+      "buildCommand": "pnpm --filter @nusashield/executive-console build"
+    },
+    "customer-portal": {
+      "root": "apps/customer-portal",
+      "framework": "nextjs",
+      "installCommand": "pnpm install --filter @nusashield/customer-portal... --frozen-lockfile",
+      "buildCommand": "pnpm --filter @nusashield/customer-portal build"
+    },
+    "api-gateway": {
+      "root": "services/api-gateway",
+      "framework": "nestjs",
+      "installCommand": "pnpm install --filter @nusashield/api-gateway... --frozen-lockfile",
+      "buildCommand": "pnpm --filter @nusashield/api-gateway build"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": {
+        "service": "api-gateway"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api-gateway"
+      }
+    },
+    {
+      "source": "/admin",
+      "destination": {
+        "service": "bank-admin"
+      }
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": {
+        "service": "bank-admin"
+      }
+    },
+    {
+      "source": "/executive",
+      "destination": {
+        "service": "executive-console"
+      }
+    },
+    {
+      "source": "/executive/(.*)",
+      "destination": {
+        "service": "executive-console"
+      }
+    },
+    {
+      "source": "/customer",
+      "destination": {
+        "service": "customer-portal"
+      }
+    },
+    {
+      "source": "/customer/(.*)",
+      "destination": {
+        "service": "customer-portal"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "security-dashboard"
+      }
+    }
+  ]
+}

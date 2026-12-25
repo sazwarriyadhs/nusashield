@@ -17,7 +17,7 @@ export default function CustomerOverview() {
           alignItems: "center",
           backgroundColor: "#0B1424",
           backgroundImage:
-            "linear-gradient(90deg, rgba(8,17,31,0.97) 0%, rgba(8,17,31,0.88) 42%, rgba(8,17,31,0.28) 100%), url('/images/hero/customer-security-hero.png')",
+            "linear-gradient(90deg, rgba(8,17,31,0.97) 0%, rgba(8,17,31,0.88) 42%, rgba(8,17,31,0.28) 100%), url('/customer/images/hero/customer-security-hero.png')",
           backgroundSize: "cover",
           backgroundPosition: "center right",
           backgroundRepeat: "no-repeat",

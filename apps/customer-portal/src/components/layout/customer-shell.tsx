@@ -24,7 +24,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
         <Link href="/" className="brand" aria-label="NusaShield BANKGUARD AI">
           <img
-            src="/branding/nusashield-bankguard-gold.png"
+            src="/customer/branding/nusashield-bankguard-gold.png"
             alt="NusaShield BANKGUARD AI"
           />
         </Link>

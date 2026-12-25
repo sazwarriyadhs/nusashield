@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import { Language, getTranslations } from "../../i18n/translations";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.NODE_ENV === "production" ? "/api/v1" : "http://localhost:3010/api/v1");
 
 export default function ReportsPage() {
   const pathname = usePathname();

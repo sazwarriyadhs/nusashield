@@ -69,7 +69,7 @@ export function ExecutiveShell({
       <aside className="sidebar">
         <Link className="brand" href="/" aria-label="NusaShield Executive Console">
           <Image
-            src="/branding/nusashield-bankguard-gold.png"
+            src="/executive/branding/nusashield-bankguard-gold.png"
             alt="NusaShield BANKGUARD AI"
             width={520}
             height={220}
