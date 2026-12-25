@@ -45,7 +45,7 @@ type ApiList<T> = {
 };
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ??\n  (process.env.NODE_ENV === "production" ? "/api/v1" : "http://localhost:3010/api/v1");
 
 const messages = {
   id: {
