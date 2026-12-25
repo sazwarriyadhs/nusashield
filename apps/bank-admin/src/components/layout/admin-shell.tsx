@@ -80,7 +80,7 @@ export function AdminShell({
       <aside className="sidebar">
         <Link className="brand" href="/" aria-label="NusaShield Bank Admin">
           <Image
-            src="/branding/nusashield-bankguard-gold.png"
+            src="/admin/branding/nusashield-bankguard-gold.png"
             alt="NusaShield BANKGUARD AI"
             width={520}
             height={220}
